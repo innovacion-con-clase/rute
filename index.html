@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innovación con Clase - Curso Interactivo</title>
+    <!-- Chosen Palette: Futuristic Dark & Neon -->
+    <!-- Application Structure Plan: The SPA retains its interactive hub structure. The main change is the integration of the initial disruptive design aesthetic (dark theme, neon accents, futuristic fonts) with the functional SPA layout. The roadmap navigation dynamically loads content, but now within a visually engaging, modern interface that aligns with the "disruptive innovation" theme. -->
+    <!-- Visualization & Content Choices: The core interactive elements (dynamic content, charts) are preserved. Chart colors and text styles have been updated to ensure high contrast and readability against the new dark background. The 'Design Thinking' flow and other diagrams now use neon-accented styles to match the overall aesthetic, enhancing the visual hierarchy and user engagement. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            background-image: radial-gradient(circle at top left, #1e293b, #0d1117 40%);
+            color: #E5E7EB;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #38bdf8, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+            background-color: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 4px solid transparent;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .nav-button:hover {
+            background-color: rgba(55, 65, 81, 0.7);
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+        .nav-button.active {
+            border-bottom-color: #38bdf8;
+            background-color: rgba(75, 85, 99, 0.7);
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+        .content-card {
+            background-color: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.6s;
+            box-shadow: 0 0 30px rgba(0,0,0,0.2);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .accordion-button .icon {
+            transition: transform 0.3s ease-in-out;
+        }
+        .accordion-button.active .icon {
+            transform: rotate(180deg);
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #374151;
+            height: 0.5rem;
+            border-radius: 1rem;
+        }
+        input[type=range].rojo::-webkit-slider-thumb {
+             -webkit-appearance: none;
+            appearance: none;
+            margin-top: -4px;
+            background-color: #ec4899;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 50%;
+        }
+        input[type=range].azul::-webkit-slider-thumb {
+             -webkit-appearance: none;
+            appearance: none;
+            margin-top: -4px;
+            background-color: #38bdf8;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 50%;
+        }
+        .quiz-card {
+            background-color: rgba(17, 24, 39, 0.8);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        .quiz-progress-bar-container {
+            background-color: #374151;
+            border-radius: 9999px;
+            overflow: hidden;
+            height: 0.75rem;
+        }
+        .quiz-progress-bar {
+            background: linear-gradient(90deg, #38bdf8, #a78bfa);
+            transition: width 0.5s ease-in-out;
+        }
+        .quiz-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="portada" class="h-screen min-h-[600px] flex items-center justify-center text-center bg-cover bg-center fixed top-0 left-0 w-full z-20 transition-all duration-700 ease-in-out" style="background-image: url('https://i.imgur.com/2L5Almz.png');">
+        <div class="absolute top-0 left-0 w-full h-full bg-black/75"></div>
+        <div class="container mx-auto px-4 z-10">
+            <h1 class="font-orbitron text-5xl md:text-7xl font-black tracking-wider uppercase">
+                <span class="gradient-text">Innovación con Clase</span>
+            </h1>
+            <p class="mt-4 text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
+                El curso interactivo para transformar ideas en realidades disruptivas.
+            </p>
+            <p class="mt-8 font-orbitron text-lg text-gray-500 tracking-widest">
+                Presentado por: Wilson Pareja Castaño
+            </p>
+            <div class="mt-12">
+                <a href="#course-navigation" class="bg-gradient-to-r from-sky-500 to-purple-600 text-white font-bold py-3 px-8 rounded-full uppercase tracking-wider hover:from-sky-600 hover:to-purple-700 transition-all duration-300 shadow-lg shadow-sky-500/20 transform hover:scale-105">
+                    Comenzar Exploración
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 relative z-10 mt-[100vh]">
+        <section id="course-navigation" class="pt-16">
+            <h2 class="font-orbitron text-xl font-bold text-center text-gray-300 mb-6 uppercase tracking-widest">🗺️ Mapa de Ruta</h2>
+            <nav id="session-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            </nav>
+        </section>
+
+        <section id="course-content" class="mt-10 content-card p-6 md:p-8 rounded-2xl min-h-[500px]">
+             <div id="initial-message" class="flex items-center justify-center h-full p-4">
+                <div class="grid md:grid-cols-2 gap-8 md:gap-16 items-center max-w-4xl mx-auto">
+                    <div class="text-center md:text-left">
+                         <h3 class="font-orbitron text-3xl font-bold text-sky-400">Bienvenido al Hub de Innovación</h3>
+                         <p class="text-gray-400 mt-4 text-lg leading-relaxed">Selecciona una sesión del mapa de ruta para comenzar tu exploración.</p>
+                    </div>
+                    <div class="flex justify-center">
+                         <img src="https://i.imgur.com/CjNucW9.png" alt="Ilustración de Innovación" class="w-64 h-64 md:w-80 md:h-80 object-cover rounded-full shadow-2xl shadow-sky-500/10">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-8 mt-8">
+        <p class="text-gray-500 text-sm">Diseñado como una experiencia de aprendizaje interactiva.</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        let db, auth, userId, appId;
+
+        try {
+            const firebaseConfig = {
+              apiKey: "AIzaSyCHBOA0tixmSnoxABwwVWoxrXsBljvomNA",
+              authDomain: "mentalidad-7752e.firebaseapp.com",
+              projectId: "mentalidad-7752e",
+              storageBucket: "mentalidad-7752e.appspot.com",
+              messagingSenderId: "485164590441",
+              appId: "1:485164590441:web:0161a806a16577977ac9f8",
+              measurementId: "G-2SC4L6MQ56"
+            };
+            
+            appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            onAuthStateChanged(auth, user => {
+                if (user) {
+                    userId = user.uid;
+                } else {
+                    signInAnonymously(auth).catch(error => {
+                        console.error("Error signing in anonymously:", error);
+                    });
+                }
+            });
+        } catch (e) {
+            console.error("Firebase initialization failed:", e);
+        }
+
+        const courseData = [
+            {
+                title: "Mindset",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 1: Mindset: El ADN del Innovador</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Esta sesión sienta las bases. Exploramos cómo nuestra mentalidad define nuestra capacidad para innovar, la importancia de desaprender viejos paradigmas y ver el fracaso como una valiosa fuente de datos.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Mentalidad de Crecimiento (Growth Mindset)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">La creencia fundamental de que las habilidades y la inteligencia se pueden desarrollar con el tiempo a través de la dedicación, el esfuerzo y el aprendizaje de los errores. No es un talento fijo, sino un potencial que se puede cultivar.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Desaprendizaje (Unlearning)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">El proceso consciente de descartar, olvidar o dejar de lado conocimientos y prácticas obsoletas para dar paso a nuevos modelos mentales. Es tan importante para la innovación como el aprendizaje mismo.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🧬 Los 5 Pilares del ADN del Innovador</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">Asociar (Associating)</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Habilidad de conectar ideas, problemas o preguntas de campos aparentemente no relacionados. Es la base de la creatividad disruptiva. Ejemplo: Steve Jobs combinando caligrafía, tecnología y experiencia de usuario en el Mac.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">Cuestionar (Questioning)</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Hacer preguntas poderosas que desafían lo establecido y el status quo. Los innovadores constantemente se preguntan: ¿Qué pasaría si...? o ¿Por qué no...?</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">Observar (Observing)</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Mirar detenidamente y como un antropólogo cómo las personas interactúan con productos, servicios o procesos en su entorno natural. Los detalles más pequeños generan los insights más grandes.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">Experimentar (Experimenting)</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Probar activamente nuevas ideas a través de prototipos y pilotos. Los innovadores ven la experimentación y el "fallar rápido" como la mejor forma de descubrir nuevas formas de hacer las cosas y validar hipótesis.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">Relacionarse (Networking)</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Interactuar intencionadamente con personas de diferentes sectores, culturas, geografías y contextos para obtener perspectivas radicalmente distintas. El intercambio de ideas enriquece la visión del mundo y favorece soluciones creativas.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Design Thinking",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 2: Radar de Problemas: Design Thinking</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Aprendemos a enamorarnos del problema. Esta sesión introduce el Design Thinking como un marco de trabajo centrado en el ser humano para la resolución creativa de problemas, desde la empatía hasta el testeo.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Design Thinking</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Un proceso iterativo y no lineal que busca entender a los usuarios, desafiar suposiciones y redefinir problemas para identificar estrategias y soluciones alternativas que podrían no ser evidentes a primera vista.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Insight</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Una verdad profunda y no obvia sobre el comportamiento, las motivaciones y las necesidades del usuario. Va más allá de un simple dato; es una revelación que inspira una nueva perspectiva sobre el problema.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔢 Las 5 Fases del Design Thinking</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">1. Empatizar</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Sumergirse en el contexto del usuario para entender sus experiencias, motivaciones y dolores. Se logra a través de la observación, la interacción y la escucha activa.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">2. Definir</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Sintetizar la información recopilada en la fase de empatía para articular el problema central del usuario de forma clara y accionable. Es aquí donde se formulan los "insights".</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">3. Idear</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Generar un amplio espectro de soluciones creativas al problema definido. En esta fase se prioriza la cantidad sobre la calidad y se fomenta el pensamiento "fuera de la caja".</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">4. Prototipar</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Construir versiones de bajo costo y simplificadas de las soluciones para poder interactuar con ellas. Un prototipo es una pregunta encarnada en un objeto o interacción.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">5. Testear</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <p class="text-gray-400 p-4 leading-relaxed">Poner los prototipos en manos de los usuarios para obtener retroalimentación. El objetivo es aprender qué funciona y qué no, para refinar la solución o incluso redefinir el problema.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">💎 El Doble Diamante</h4>
+                        <div class="chart-container"><canvas id="doubleDiamondChart"></canvas></div>
+                        <p class="text-center text-sm text-gray-500 mt-2">Visualización del proceso de pensamiento divergente (abrir) y convergente (cerrar).</p>
+                    </div>
+                `
+            },
+            {
+                title: "Ideación",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 3: Explosión de Ideas</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Aquí es donde la creatividad se desata. Exploramos cómo generar un volumen masivo de ideas a través de diferentes enfoques de pensamiento, para luego converger y seleccionar las más prometedoras.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🧠 Pensamiento Convergente y Divergente</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Pensamiento Divergente</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">La fase de exploración mental en la que se generan múltiples ideas y posibilidades sin censura. El objetivo es la cantidad y la variedad para ampliar el campo de soluciones potenciales.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Pensamiento Convergente</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">La fase analítica que sigue a la divergencia. Implica organizar, evaluar y seleccionar las ideas más prometedoras para refinarlas y llevarlas al siguiente nivel de desarrollo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="quiz-container" class="mt-8">
+                        <div class="quiz-card">
+                            <div id="start-screen">
+                                <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3 text-center">📝 Assessment de Pensamiento</h4>
+                                <p class="text-gray-400 text-center mb-8 leading-relaxed">Esta evaluación te ayudará a determinar si tu mente tiende más hacia el pensamiento <strong>divergente</strong> (generar múltiples ideas) o <strong>convergente</strong> (encontrar una única solución).</p>
+                                <div class="text-center">
+                                    <button id="start-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-lg quiz-btn">Comenzar</button>
+                                </div>
+                            </div>
+                            <div id="question-screen" class="hidden">
+                                <div class="mb-6">
+                                    <div class="quiz-progress-bar-container w-full">
+                                        <div id="progress-bar" class="quiz-progress-bar h-full" style="width: 0%;"></div>
+                                    </div>
+                                    <p id="progress-text" class="text-center text-sm text-gray-500 mt-2">Pregunta 1 de 6</p>
+                                </div>
+                                <div id="question-content">
+                                    <h2 id="question-title" class="text-xl font-semibold text-gray-300 mb-2"></h2>
+                                    <p id="question-text" class="text-gray-400 mb-6 leading-relaxed"></p>
+                                    <div id="answer-area"></div>
+                                </div>
+                                <div class="mt-8 flex justify-end">
+                                    <button id="next-btn" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-6 rounded-lg quiz-btn">Siguiente</button>
+                                </div>
+                            </div>
+                            <div id="result-screen" class="hidden text-center">
+                               <h4 class="text-2xl font-bold text-gray-200 mb-4">Tu Resultado</h4>
+                               <div id="result-icon" class="text-6xl mb-4"></div>
+                               <h3 id="result-title" class="text-xl font-semibold mb-3 text-purple-400"></h3>
+                               <p id="result-description" class="text-gray-400 max-w-lg mx-auto mb-8 leading-relaxed"></p>
+                               <div class="flex justify-center items-center gap-4">
+                                   <button id="restart-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full text-lg quiz-btn">Intentar de Nuevo</button>
+                                   <button id="show-general-stats-btn" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-8 rounded-full text-lg quiz-btn">Ver Estadísticas del Grupo</button>
+                               </div>
+                            </div>
+                            <div id="general-stats-screen" class="hidden text-center">
+                                <h4 class="text-2xl font-bold text-gray-200 mb-4">Estadísticas Generales</h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-left">
+                                    <div class="p-4 bg-gray-800/50 rounded-lg">
+                                        <p class="text-sm text-gray-400">Total de Participantes</p>
+                                        <p id="total-participants" class="text-2xl font-bold text-sky-400">0</p>
+                                    </div>
+                                    <div class="p-4 bg-gray-800/50 rounded-lg">
+                                        <p class="text-sm text-gray-400">Promedio de Ideas (Divergente)</p>
+                                        <p id="avg-divergent" class="text-2xl font-bold text-sky-400">0</p>
+                                    </div>
+                                </div>
+                                <div class="chart-container mx-auto" style="height: 250px; max-height: 250px;">
+                                    <canvas id="results-chart"></canvas>
+                                </div>
+                                <button id="back-to-quiz-btn" class="mt-8 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full text-lg quiz-btn">Volver</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">💡 Los Tipos de Ideación</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">💥 Ideación Radical</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <div class="p-4 space-y-3">
+                                        <p class="text-gray-400 leading-relaxed">Se enfoca en la creación de tecnologías, servicios o modelos de negocio completamente nuevos que representan un salto revolucionario respecto a lo existente. No mejora lo actual, lo reemplaza con un paradigma diferente.</p>
+                                        <p class="text-gray-400 leading-relaxed"><b class="text-gray-300">Características:</b> Basada en investigación y desarrollo profundo, crea conocimiento nuevo, alto nivel de incertidumbre, potencial para transformar industrias enteras.</p>
+                                        <p class="text-gray-400 leading-relaxed"><b class="text-gray-300">Ejemplos:</b> La invención del transistor (reemplazó los tubos de vacío), el desarrollo de la penicilina, la creación de la primera red de internet.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">✨ Ideación Incremental</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                     <div class="p-4 space-y-3">
+                                        <p class="text-gray-400 leading-relaxed">Busca generar muchas ideas pequeñas pero efectivas para mejorar productos, servicios o procesos existentes. No se trata de inventar algo totalmente nuevo, sino de mejorar lo que ya existe paso a paso.</p>
+                                        <p class="text-gray-400 leading-relaxed"><b class="text-gray-300">Características:</b> Mejora continua, orientada a la acción, colaborativa, conectada a lo existente.</p>
+                                        <p class="text-gray-400 leading-relaxed"><b class="text-gray-300">Ejemplos:</b> Agregar una función más intuitiva a una app, reducir pasos en un proceso interno, modificar un producto para un nuevo público.</p>
+                                    </div>
+                                </div>
+                            </div>
+                             <div>
+                                <button class="accordion-button w-full flex justify-between items-center text-left p-4 bg-gray-800/50 rounded-lg">
+                                    <h5 class="font-bold text-gray-200">🚀 Ideación Disruptiva</h5>
+                                    <span class="icon text-sky-400">▼</span>
+                                </button>
+                                <div class="accordion-content bg-gray-900/50 rounded-b-lg">
+                                    <div class="p-4 space-y-3">
+                                        <p class="text-gray-400 leading-relaxed">Busca crear nuevos mercados o desestabilizar los existentes. Se enfoca en generar ideas que cambian las reglas del juego, a menudo haciendo obsoletas las soluciones actuales. Es de alto riesgo y alta recompensa.</p>
+                                        <p class="text-gray-400 leading-relaxed"><b class="text-gray-300">Características:</b> Desafía suposiciones fundamentales, crea nuevas curvas de valor, apunta a no-clientes del mercado actual.</p>
+                                        <p class="text-gray-400 leading-relaxed"><b class="text-gray-300">Ejemplos:</b> Netflix (vs. Blockbuster), Airbnb (vs. Hoteles), Smartphones (vs. teléfonos móviles tradicionales).</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">🌀 De la Divergencia a la Convergencia</h4>
+                        <div class="chart-container"><canvas id="funnelChart"></canvas></div>
+                    </div>
+                `
+            },
+            {
+                title: "Prototipado",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 4: Prototipar para Aprender</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Un prototipo vale más que mil reuniones. Aprendemos a construir representaciones tangibles de nuestras ideas para poder probarlas y aprender de ellas. El objetivo no es la perfección, es el aprendizaje rápido.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Prototipo</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Cualquier artefacto tangible que permita a los usuarios interactuar con una idea, desde un boceto hasta una simulación digital. Su propósito es responder preguntas y reducir la incertidumbre.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Fidelidad (Fidelity)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">El nivel de detalle y realismo con el que un prototipo representa la solución final. Varía desde baja (lo-fi), para probar conceptos, hasta alta (hi-fi), para probar la usabilidad y la estética.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "OKR",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 5: OKR: Objetivos y Resultados Clave</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Una vez que tenemos una idea prototipada, necesitamos una forma de medir el éxito. Los OKRs (Objectives and Key Results) son un marco para establecer metas ambiciosas y rastrear el progreso de manera medible.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Objetivo (Objective)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Es una declaración concisa de lo que se quiere lograr. Debe ser cualitativo, ambicioso, inspirador y accionable. Responde a la pregunta: "¿A dónde queremos ir?".</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Resultado Clave (Key Result)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Es una métrica con un valor inicial y un valor objetivo que mide el progreso hacia el Objetivo. Los KRs deben ser cuantitativos, medibles y verificables. Responden a la pregunta: "¿Cómo sabremos que estamos llegando?".</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">📝 Estructura de un OKR</h4>
+                        <div class="p-6 border-2 border-dashed border-gray-700 rounded-xl text-center bg-gray-800/50">
+                            <p class="font-bold text-lg text-gray-300">Lograremos <span class="text-sky-400">[OBJETIVO]</span></p>
+                            <p class="mt-2 text-gray-400">medido por</p>
+                            <ul class="mt-4 space-y-2 text-left max-w-md mx-auto">
+                                <li class="p-3 bg-gray-700/50 rounded-lg"><b>KR 1:</b> Métrica de A a B</li>
+                                <li class="p-3 bg-gray-700/50 rounded-lg"><b>KR 2:</b> Métrica de C a D</li>
+                                <li class="p-3 bg-gray-700/50 rounded-lg"><b>KR 3:</b> Métrica de E a F</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Lean Startup",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 6: Lean Startup: Validar sin Construir</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Esta sesión se centra en la eficiencia. Introducimos la metodología Lean Startup para acortar los ciclos de desarrollo y descubrir si existe un mercado real para nuestra idea, antes de invertir demasiado tiempo o dinero.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Producto Mínimo Viable (MVP)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">La versión de un producto que permite a un equipo recopilar la máxima cantidad de aprendizaje validado sobre los clientes con el mínimo esfuerzo. No es un producto más pequeño, es un experimento.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Pivotar (Pivot)</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Una corrección de rumbo estructurada diseñada para probar una nueva hipótesis fundamental sobre el producto, el modelo de negocio o el motor de crecimiento, basada en el aprendizaje obtenido.</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">🔄 El Ciclo Construir-Medir-Aprender</h4>
+                        <div class="chart-container"><canvas id="leanCycleChart"></canvas></div>
+                    </div>
+                `
+            },
+            {
+                title: "Modelo de Negocio",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 7: Modelo de Negocio y Storytelling</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">Una gran idea necesita un modelo de negocio sostenible. Usamos el Business Model Canvas para mapear cómo creamos, entregamos y capturamos valor. Además, aprendemos a contar la historia de nuestra innovación para conectar emocionalmente.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Modelo de Negocio</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">La lógica de cómo una organización crea, entrega y captura valor. El Business Model Canvas es una herramienta visual para describir, diseñar y desafiar estos modelos de forma colaborativa.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Propuesta de Valor</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">El conjunto de beneficios que una empresa promete entregar a un segmento de clientes. Es la razón por la que los clientes eligen una empresa sobre otra; resuelve un problema o satisface una necesidad.</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">📋 Los 9 Bloques del Business Model Canvas</h4>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs md:text-sm text-gray-300">
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50">Socios Clave</div>
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50">Actividades Clave</div>
+                            <div class="border border-sky-500/50 p-2 rounded-lg bg-sky-500/20 col-span-1 row-span-2 flex items-center justify-center font-bold text-sky-300">Propuesta de Valor</div>
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50">Recursos Clave</div>
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50">Relación con Clientes</div>
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50">Canales</div>
+                            <div class="border border-sky-500/50 p-2 rounded-lg bg-sky-500/20 col-span-1 row-span-2 flex items-center justify-center font-bold text-sky-300">Segmentos de Clientes</div>
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50 col-span-2">Estructura de Costos</div>
+                            <div class="border border-gray-700 p-2 rounded-lg bg-gray-800/50 col-span-1">Fuentes de Ingresos</div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Océano Azul",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 8: Estrategia del Océano Azul</h3>
+                    <p class="mt-2 text-gray-400 leading-relaxed">La Estrategia del Océano Azul, desarrollada por W. Chan Kim y Renée Mauborgne, plantea que las empresas no deben competir en mercados saturados (océanos rojos), sino crear espacios nuevos de mercado sin competencia directa, llamados océanos azules.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Estrategia del Océano Azul</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">La búsqueda simultánea de diferenciación y bajo costo para abrir un nuevo espacio de mercado y crear nueva demanda, haciendo a la competencia irrelevante.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Innovación en Valor</h5>
+                                <p class="text-gray-400 mt-1 leading-relaxed">Ocurre cuando las acciones de una empresa afectan favorablemente tanto su estructura de costos como su propuesta de valor para los compradores, creando un salto cualitativo en el valor para todos.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔴 Océanos Rojos vs 🔵 Océanos Azules</h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-gray-700">
+                                        <th class="p-3 font-bold text-gray-200">Aspecto</th>
+                                        <th class="p-3 font-bold text-red-400">Océanos Rojos</th>
+                                        <th class="p-3 font-bold text-sky-400">Océanos Azules</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="p-3 font-bold">Mercado</td>
+                                        <td class="p-3 text-gray-400">Competir en el espacio existente.</td>
+                                        <td class="p-3 text-gray-400">Crear un espacio sin competencia.</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="p-3 font-bold">Competencia</td>
+                                        <td class="p-3 text-gray-400">Vencer a la competencia.</td>
+                                        <td class="p-3 text-gray-400">Hacer a la competencia irrelevante.</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="p-3 font-bold">Estrategia</td>
+                                        <td class="p-3 text-gray-400">Explotar la demanda existente.</td>
+                                        <td class="p-3 text-gray-400">Crear y capturar nueva demanda.</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-800">
+                                        <td class="p-3 font-bold">Lógica de valor</td>
+                                        <td class="p-3 text-gray-400">Elegir entre valor y costo.</td>
+                                        <td class="p-3 text-gray-400">Romper la disyuntiva valor-costo.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-bold">Resultado</td>
+                                        <td class="p-3 text-gray-400">Convergencia, imitación.</td>
+                                        <td class="p-3 text-gray-400">Diferenciación y bajo costo.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="interactive-workshop" class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">📊 Taller Interactivo: Curva de Valor</h4>
+                        <p class="text-center text-sm text-gray-500 mb-4">1. Califica a tu competencia en el Océano Rojo. 2. Ajusta los niveles de tu propuesta de valor para crear una nueva curva en el Océano Azul.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="chart-container">
+                                <canvas id="blueOceanChart"></canvas>
+                            </div>
+                            <div id="blueOceanControls" class="grid grid-cols-2 gap-x-6 gap-y-4">
+                                <div>
+                                    <h5 class="font-bold text-center mb-2 text-red-400">Océano Rojo</h5>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label for="factor-precio-rojo" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Precio</span><span id="val-precio-rojo" class="px-2 py-1 bg-red-500/20 text-red-300 rounded-md">5</span></label>
+                                            <input type="range" id="factor-precio-rojo" data-index="0" min="0" max="10" value="5" class="w-full rojo">
+                                        </div>
+                                        <div>
+                                            <label for="factor-calidad-rojo" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Calidad</span><span id="val-calidad-rojo" class="px-2 py-1 bg-red-500/20 text-red-300 rounded-md">8</span></label>
+                                            <input type="range" id="factor-calidad-rojo" data-index="1" min="0" max="10" value="8" class="w-full rojo">
+                                        </div>
+                                        <div>
+                                            <label for="factor-servicio-rojo" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Servicio</span><span id="val-servicio-rojo" class="px-2 py-1 bg-red-500/20 text-red-300 rounded-md">7</span></label>
+                                            <input type="range" id="factor-servicio-rojo" data-index="2" min="0" max="10" value="7" class="w-full rojo">
+                                        </div>
+                                        <div>
+                                            <label for="factor-tecnologia-rojo" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Tecnología</span><span id="val-tecnologia-rojo" class="px-2 py-1 bg-red-500/20 text-red-300 rounded-md">6</span></label>
+                                            <input type="range" id="factor-tecnologia-rojo" data-index="3" min="0" max="10" value="6" class="w-full rojo">
+                                        </div>
+                                        <div>
+                                            <label for="factor-nuevo-rojo" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Nuevo Factor</span><span id="val-nuevo-rojo" class="px-2 py-1 bg-red-500/20 text-red-300 rounded-md">0</span></label>
+                                            <input type="range" id="factor-nuevo-rojo" data-index="4" min="0" max="10" value="0" class="w-full rojo">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-center mb-2 text-sky-400">Océano Azul</h5>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label for="factor-precio-azul" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Precio</span><span id="val-precio-azul" class="px-2 py-1 bg-sky-500/20 text-sky-300 rounded-md">3</span></label>
+                                            <input type="range" id="factor-precio-azul" data-index="0" min="0" max="10" value="3" class="w-full azul">
+                                        </div>
+                                        <div>
+                                            <label for="factor-calidad-azul" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Calidad</span><span id="val-calidad-azul" class="px-2 py-1 bg-sky-500/20 text-sky-300 rounded-md">7</span></label>
+                                            <input type="range" id="factor-calidad-azul" data-index="1" min="0" max="10" value="7" class="w-full azul">
+                                        </div>
+                                        <div>
+                                            <label for="factor-servicio-azul" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Servicio</span><span id="val-servicio-azul" class="px-2 py-1 bg-sky-500/20 text-sky-300 rounded-md">6</span></label>
+                                            <input type="range" id="factor-servicio-azul" data-index="2" min="0" max="10" value="6" class="w-full azul">
+                                        </div>
+                                        <div>
+                                            <label for="factor-tecnologia-azul" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Tecnología</span><span id="val-tecnologia-azul" class="px-2 py-1 bg-sky-500/20 text-sky-300 rounded-md">4</span></label>
+                                            <input type="range" id="factor-tecnologia-azul" data-index="3" min="0" max="10" value="4" class="w-full azul">
+                                        </div>
+                                        <div>
+                                            <label for="factor-nuevo-azul" class="flex justify-between items-center text-sm font-bold text-gray-300"><span>Nuevo Factor</span><span id="val-nuevo-azul" class="px-2 py-1 bg-sky-500/20 text-sky-300 rounded-md">9</span></label>
+                                            <input type="range" id="factor-nuevo-azul" data-index="4" min="0" max="10" value="9" class="w-full azul">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-8">
+                            <button id="downloadChartBtn" class="bg-purple-600 text-white font-bold py-2 px-6 rounded-full uppercase tracking-wider hover:bg-purple-700 transition-all duration-300 shadow-lg shadow-purple-500/20 transform hover:scale-105">
+                                Descargar Resultado
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Demo Day",
+                content: `
+                    <h3 class="font-orbitron text-2xl font-bold text-sky-400">Sesión 9: Demo Day: Pitch Final y Futuro</h3>
+                    <p class="mt-2 text-gray-400">La culminación del curso. Los equipos presentan sus proyectos y aprendemos a fomentar una cultura de innovación sostenible para que las ideas no mueran después del taller. Es el comienzo, no el final.</p>
+                    <div class="mt-8">
+                        <h4 class="font-orbitron text-lg font-bold text-purple-400 mb-3">🔑 Definiciones Clave</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Cultura de Innovación</h5>
+                                <p class="text-gray-400 mt-1">Un entorno organizacional donde se fomenta, apoya y recompensa el pensamiento no convencional, la experimentación y la implementación de nuevas ideas. Se basa en la seguridad psicológica.</p>
+                            </div>
+                            <div class="p-4 border border-gray-700 rounded-lg bg-gray-800/50">
+                                <h5 class="font-bold text-gray-200">Pitch</h5>
+                                <p class="text-gray-400 mt-1">Una presentación concisa y persuasiva diseñada para explicar una idea a una audiencia (inversores, clientes, etc.) y convencerlos de apoyar el proyecto en un corto período de tiempo.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="font-bold text-lg text-center mb-4 text-gray-300">🏛️ Pilares de una Cultura de Innovación</h4>
+                        <div class="flex flex-wrap justify-center gap-4 text-center">
+                            <div class="p-4 bg-gray-800/80 rounded-full flex items-center justify-center flex-col w-32 h-32 border border-gray-700">
+                                <span class="text-3xl">🧠</span>
+                                <span class="font-bold mt-2 text-gray-300">Liderazgo</span>
+                            </div>
+                            <div class="p-4 bg-gray-800/80 rounded-full flex items-center justify-center flex-col w-32 h-32 border border-gray-700">
+                                <span class="text-3xl">⚙️</span>
+                                <span class="font-bold mt-2 text-gray-300">Procesos</span>
+                            </div>
+                            <div class="p-4 bg-gray-800/80 rounded-full flex items-center justify-center flex-col w-32 h-32 border border-gray-700">
+                                <span class="text-3xl">👥</span>
+                                <span class="font-bold mt-2 text-gray-300">Personas</span>
+                            </div>
+                            <div class="p-4 bg-gray-800/80 rounded-full flex items-center justify-center flex-col w-32 h-32 border border-gray-700">
+                                <span class="text-3xl">🌱</span>
+                                <span class="font-bold mt-2 text-gray-300">Entorno</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        const navContainer = document.getElementById('session-selector');
+        const contentContainer = document.getElementById('course-content');
+        const initialMessage = document.getElementById('initial-message');
+        let currentChart = null;
+        let resultsChart = null;
+
+        const chartDefaultOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#E5E7EB' }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { color: '#9CA3AF' },
+                    grid: { color: 'rgba(156, 163, 175, 0.2)' }
+                },
+                x: {
+                    ticks: { color: '#9CA3AF' },
+                    grid: { color: 'rgba(156, 163, 175, 0.2)' }
+                }
+            }
+        };
+
+        function renderChart(sessionIndex) {
+            if (currentChart) {
+                currentChart.destroy();
+            }
+            
+            let canvasId;
+            switch(sessionIndex) {
+                case 1: canvasId = 'doubleDiamondChart'; break;
+                case 2: canvasId = 'funnelChart'; break;
+                case 5: canvasId = 'leanCycleChart'; break;
+                case 7: canvasId = 'blueOceanChart'; break;
+                default: return;
+            }
+
+            const ctx = document.getElementById(canvasId)?.getContext('2d');
+            if (!ctx) return;
+
+            let chartConfig;
+
+            if (canvasId === 'doubleDiamondChart') {
+                chartConfig = {
+                    type: 'line',
+                    data: {
+                        labels: ['Descubrir', 'Definir', 'Desarrollar', 'Entregar'],
+                        datasets: [{
+                            label: 'Proceso de Diseño',
+                            data: [1, 2, 1, 2],
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            data: [2, 1, 2, 1],
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { ...chartDefaultOptions, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { ...chartDefaultOptions.scales.x, grid: { display: false } } } }
+                };
+            } else if (canvasId === 'funnelChart') {
+                 chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ideas Iniciales', 'Conceptos Agrupados', 'Prototipos', 'Solución Final'],
+                        datasets: [{
+                            label: 'Volumen de Ideas',
+                            data: [100, 40, 10, 2],
+                            backgroundColor: ['#a78bfa', '#8b5cf6', '#7c3aed', '#6d28d9'],
+                        }]
+                    },
+                    options: { ...chartDefaultOptions, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ...chartDefaultOptions.scales.x, beginAtZero: true } } }
+                };
+            } else if (canvasId === 'leanCycleChart') {
+                chartConfig = {
+                    type: 'polarArea',
+                    data: {
+                        labels: ['Construir (MVP)', 'Medir (Datos)', 'Aprender (Pivotar/Perseverar)'],
+                        datasets: [{
+                            data: [10, 10, 10],
+                            backgroundColor: ['rgba(236, 72, 153, 0.5)', 'rgba(56, 189, 248, 0.5)', 'rgba(167, 139, 250, 0.5)']
+                        }]
+                    },
+                    options: { ...chartDefaultOptions, scales: { r: { ticks: { display: false }, grid: { color: 'rgba(156, 163, 175, 0.2)' } } } }
+                };
+            } else if (canvasId === 'blueOceanChart') {
+                const initialDataRojo = Array.from(document.querySelectorAll('input[id$="-rojo"]')).map(el => parseInt(el.value));
+                const initialDataAzul = Array.from(document.querySelectorAll('input[id$="-azul"]')).map(el => parseInt(el.value));
+
+                chartConfig = {
+                    type: 'line',
+                    data: {
+                        labels: ['Precio', 'Calidad', 'Servicio', 'Tecnología', 'Nuevo Factor'],
+                        datasets: [{
+                            label: 'Océano Rojo (Competencia)',
+                            data: initialDataRojo,
+                            borderColor: 'rgb(236, 72, 153)',
+                            backgroundColor: 'rgba(236, 72, 153, 0.2)',
+                            fill: true
+                        }, {
+                            label: 'Océano Azul (Tu Innovación)',
+                            data: initialDataAzul,
+                            borderColor: 'rgb(56, 189, 248)',
+                            backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                            fill: true
+                        }]
+                    },
+                    options: chartDefaultOptions
+                };
+                 currentChart = new Chart(ctx, chartConfig);
+
+                const controls = document.getElementById('blueOceanControls');
+                if (controls) {
+                    const slidersRojo = controls.querySelectorAll('input[id$="-rojo"]');
+                    const slidersAzul = controls.querySelectorAll('input[id$="-azul"]');
+
+                    slidersRojo.forEach(slider => {
+                        slider.addEventListener('input', (e) => {
+                            const index = parseInt(e.target.dataset.index);
+                            const newValue = parseInt(e.target.value);
+                            currentChart.data.datasets[0].data[index] = newValue;
+                            currentChart.update();
+                            document.getElementById(`val-${e.target.id.split('-')[1]}-rojo`).textContent = newValue;
+                        });
+                    });
+
+                     slidersAzul.forEach(slider => {
+                        slider.addEventListener('input', (e) => {
+                            const index = parseInt(e.target.dataset.index);
+                            const newValue = parseInt(e.target.value);
+                            currentChart.data.datasets[1].data[index] = newValue;
+                            currentChart.update();
+                            document.getElementById(`val-${e.target.id.split('-')[1]}-azul`).textContent = newValue;
+                        });
+                    });
+                }
+                
+                const downloadBtn = document.getElementById('downloadChartBtn');
+                if(downloadBtn) {
+                    downloadBtn.onclick = () => {
+                        const workshopEl = document.getElementById('interactive-workshop');
+                        html2canvas(workshopEl, { backgroundColor: '#1f2937' }).then(canvas => {
+                            const link = document.createElement('a');
+                            link.download = 'mi-curva-de-valor.png';
+                            link.href = canvas.toDataURL('image/png');
+                            link.click();
+                        });
+                    };
+                }
+                return; 
+            }
+            
+            if(chartConfig) {
+                currentChart = new Chart(ctx, chartConfig);
+            }
+        }
+
+        function selectSession(index) {
+            initialMessage.style.display = 'none';
+            contentContainer.innerHTML = courseData[index].content;
+            renderChart(index);
+
+            document.querySelectorAll('.nav-button').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            const accordionButtons = contentContainer.querySelectorAll('.accordion-button');
+            accordionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    button.classList.toggle('active');
+                    const content = button.nextElementSibling;
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    } 
+                });
+            });
+
+            if (index === 2) { 
+                setupQuiz();
+            }
+        }
+
+        function setupQuiz() {
+            const quizContainer = contentContainer.querySelector('#quiz-container');
+            if (!quizContainer) return;
+
+            const startScreen = quizContainer.querySelector('#start-screen');
+            const questionScreen = quizContainer.querySelector('#question-screen');
+            const resultScreen = quizContainer.querySelector('#result-screen');
+            const generalStatsScreen = quizContainer.querySelector('#general-stats-screen');
+            
+            const startBtn = quizContainer.querySelector('#start-btn');
+            const nextBtn = quizContainer.querySelector('#next-btn');
+            const restartBtn = quizContainer.querySelector('#restart-btn');
+            const showGeneralStatsBtn = quizContainer.querySelector('#show-general-stats-btn');
+            const backToQuizBtn = quizContainer.querySelector('#back-to-quiz-btn');
+
+            const progressBar = quizContainer.querySelector('#progress-bar');
+            const progressText = quizContainer.querySelector('#progress-text');
+            const questionTitle = quizContainer.querySelector('#question-title');
+            const questionText = quizContainer.querySelector('#question-text');
+            const answerArea = quizContainer.querySelector('#answer-area');
+            const resultIcon = quizContainer.querySelector('#result-icon');
+            const resultTitle = quizContainer.querySelector('#result-title');
+            const resultDescription = quizContainer.querySelector('#result-description');
+
+            const questions = [
+                { type: 'divergent', title: 'Pensamiento Creativo', text: 'Enumera todos los usos que se te ocurran para un clip. Separa cada idea con una coma.' },
+                { type: 'convergent', title: 'Lógica y Deducción', text: 'Si me tienes, quieres compartirme. Si me compartes, no me tienes. ¿Qué soy?', answer: 'secreto' },
+                { type: 'divergent', title: 'Imaginación', text: 'Imagina que los humanos pudieran volar, pero solo a 2 metros del suelo. ¿Qué cosas cambiarían en el mundo? Enumera al menos 3 consecuencias.' },
+                { type: 'convergent', title: 'Patrones Numéricos', text: 'Continúa la siguiente secuencia: 1, 1, 2, 3, 5, 8, ?', answer: '13' },
+                { type: 'divergent', title: 'Resolución de Problemas', text: 'Tu ciudad tiene un problema grave de tráfico. Propón tantas soluciones originales como puedas.' },
+                { type: 'convergent', title: 'Acertijo Verbal', text: 'Un granjero tiene 17 ovejas y todas mueren excepto nueve. ¿Cuántas le quedan?', answer: '9' }
+            ];
+
+            let currentQuestionIndex = 0;
+            let scores = { divergent: 0, convergent: 0 };
+
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                scores = { divergent: 0, convergent: 0 };
+                startScreen.classList.add('hidden');
+                resultScreen.classList.add('hidden');
+                generalStatsScreen.classList.add('hidden');
+                questionScreen.classList.remove('hidden');
+                showQuestion();
+            }
+
+            function showQuestion() {
+                const question = questions[currentQuestionIndex];
+                const progressPercentage = ((currentQuestionIndex) / questions.length) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                progressText.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+                questionTitle.textContent = question.title;
+                questionText.textContent = question.text;
+                answerArea.innerHTML = '';
+
+                if (question.type === 'divergent') {
+                    const textarea = document.createElement('textarea');
+                    textarea.id = 'user-answer';
+                    textarea.rows = 5;
+                    textarea.className = 'w-full p-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition bg-gray-900 text-gray-200';
+                    textarea.placeholder = 'Escribe tus ideas aquí...';
+                    answerArea.appendChild(textarea);
+                } else {
+                    const input = document.createElement('input');
+                    input.id = 'user-answer';
+                    input.type = 'text';
+                    input.className = 'w-full p-3 border border-gray-600 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition bg-gray-900 text-gray-200';
+                    input.placeholder = 'Escribe tu respuesta aquí...';
+                    answerArea.appendChild(input);
+                }
+                answerArea.querySelector('#user-answer').focus();
+            }
+
+            async function processAnswer() {
+                const question = questions[currentQuestionIndex];
+                const userAnswerElement = answerArea.querySelector('#user-answer');
+                if (!userAnswerElement || userAnswerElement.value.trim() === '') return;
+                const userAnswer = userAnswerElement.value.trim();
+
+                if (question.type === 'divergent') {
+                    const ideas = userAnswer.split(/[\n,]+/).filter(idea => idea.trim() !== '');
+                    scores.divergent += ideas.length;
+                } else {
+                    if (userAnswer.toLowerCase().includes(question.answer.toLowerCase())) {
+                        scores.convergent += 1;
+                    }
+                }
+
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    await showResults();
+                }
+            }
+            
+            async function showResults() {
+                questionScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+                progressBar.style.width = '100%';
+                progressText.textContent = `Completado`;
+
+                const totalDivergent = scores.divergent;
+                const totalConvergent = scores.convergent * 5;
+                let resultType = '';
+
+                if (totalDivergent > totalConvergent * 1.2) {
+                    resultIcon.textContent = '💡';
+                    resultTitle.textContent = 'Pensamiento Predominantemente Divergente';
+                    resultDescription.textContent = 'Tu mente excela en la creatividad, la imaginación y la generación de múltiples ideas y soluciones. Disfrutas explorando posibilidades y no te limitas a un solo camino. Eres un "brainstormer" natural.';
+                    resultType = 'Divergente';
+                } else if (totalConvergent > totalDivergent * 1.2) {
+                    resultIcon.textContent = '🎯';
+                    resultTitle.textContent = 'Pensamiento Predominantemente Convergente';
+                    resultDescription.textContent = 'Tu fortaleza radica en la lógica, el análisis y la capacidad de encontrar la solución más eficiente y correcta. Eres bueno organizando información, siguiendo procesos y llegando a conclusiones precisas.';
+                    resultType = 'Convergente';
+                } else {
+                    resultIcon.textContent = '⚖️';
+                    resultTitle.textContent = 'Pensamiento Equilibrado';
+                    resultDescription.textContent = '¡Tienes un gran balance! Eres capaz tanto de generar ideas creativas como de analizarlas lógicamente para encontrar la mejor solución. Esta flexibilidad te permite adaptarte a una gran variedad de desafíos.';
+                    resultType = 'Equilibrado';
+                }
+
+                if (db && userId) {
+                    try {
+                        const collectionPath = `/artifacts/${appId}/public/data/pensamiento-assessment`;
+                        await addDoc(collection(db, collectionPath), {
+                            userId: userId,
+                            divergentScore: scores.divergent,
+                            convergentScore: scores.convergent,
+                            resultType: resultType,
+                            timestamp: new Date()
+                        });
+                    } catch (e) {
+                        console.error("Error adding document: ", e);
+                    }
+                }
+            }
+
+            function showGeneralStats() {
+                resultScreen.classList.add('hidden');
+                generalStatsScreen.classList.remove('hidden');
+                listenForResults();
+            }
+
+            function listenForResults() {
+                if (!db) return;
+                const collectionPath = `/artifacts/${appId}/public/data/pensamiento-assessment`;
+                
+                onSnapshot(collection(db, collectionPath), (snapshot) => {
+                    const results = snapshot.docs.map(doc => doc.data());
+                    updateGeneralStats(results);
+                });
+            }
+
+            function updateGeneralStats(results) {
+                const totalParticipants = results.length;
+                document.getElementById('total-participants').textContent = totalParticipants;
+
+                if (totalParticipants === 0) {
+                    document.getElementById('avg-divergent').textContent = '0';
+                    return;
+                }
+
+                const totalDivergentIdeas = results.reduce((sum, result) => sum + result.divergentScore, 0);
+                const avgDivergent = (totalDivergentIdeas / totalParticipants).toFixed(1);
+                document.getElementById('avg-divergent').textContent = avgDivergent;
+
+                const typeCounts = results.reduce((counts, result) => {
+                    counts[result.resultType] = (counts[result.resultType] || 0) + 1;
+                    return counts;
+                }, {});
+
+                const chartCtx = document.getElementById('results-chart').getContext('2d');
+                if (resultsChart) {
+                    resultsChart.destroy();
+                }
+                resultsChart = new Chart(chartCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Divergente', 'Convergente', 'Equilibrado'],
+                        datasets: [{
+                            data: [
+                                typeCounts['Divergente'] || 0,
+                                typeCounts['Convergente'] || 0,
+                                typeCounts['Equilibrado'] || 0
+                            ],
+                            backgroundColor: ['#38bdf8', '#ec4899', '#a78bfa'],
+                            borderColor: '#111827',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#E5E7EB' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', processAnswer);
+            answerArea.addEventListener('keydown', (event) => {
+                if (questions[currentQuestionIndex] && questions[currentQuestionIndex].type === 'convergent' && event.key === 'Enter') {
+                    event.preventDefault();
+                    processAnswer();
+                }
+            });
+            restartBtn.addEventListener('click', () => {
+                resultScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+            });
+            showGeneralStatsBtn.addEventListener('click', showGeneralStats);
+            backToQuizBtn.addEventListener('click', () => {
+                generalStatsScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+            });
+        }
+
+
+        courseData.forEach((session, index) => {
+            const button = document.createElement('button');
+            button.className = 'nav-button p-3 rounded-lg text-sm font-bold text-gray-300 hover:text-white';
+            button.innerHTML = `<span class="block font-orbitron text-lg">${index + 1}</span><span class="mt-1 block">${session.title}</span>`;
+            button.onclick = () => selectSession(index);
+            navContainer.appendChild(button);
+        });
+
+        const portada = document.getElementById('portada');
+        const startButton = document.querySelector('a[href="#course-navigation"]');
+        let portadaHidden = false;
+
+        const hidePortada = () => {
+            if (portadaHidden) return;
+            portadaHidden = true;
+            portada.classList.add('opacity-0', '-translate-y-full', 'pointer-events-none');
+            document.querySelector('main').classList.remove('mt-[100vh]');
+        };
+
+        const handleScroll = () => {
+            if (window.scrollY > 50) {
+                hidePortada();
+                window.removeEventListener('scroll', handleScroll);
+            }
+        };
+
+        startButton.addEventListener('click', (e) => {
+            hidePortada();
+        });
+
+        window.addEventListener('scroll', handleScroll);
+
+    </script>
+</body>
+</html>
